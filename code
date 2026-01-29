@@ -1,0 +1,93 @@
+# =====================================================
+# TASK 9: CREDIT CARD FRAUD DETECTION
+# Random Forest Classifier
+# =====================================================
+
+# 1. Import required libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report
+import joblib
+
+# -----------------------------------------------------
+# 2. Load the dataset
+# -----------------------------------------------------
+df = pd.read_csv(r"C:\Users\KRISHNA\OneDrive\Documents\creditcard.csv")
+
+print("Dataset Loaded Successfully!")
+print(df.head())
+print("\nClass Distribution:")
+print(df['Class'].value_counts())
+
+# -----------------------------------------------------
+# 3. Separate features and target
+# -----------------------------------------------------
+X = df.drop(['Class', 'Time'], axis=1)
+y = df['Class']
+
+# -----------------------------------------------------
+# 4. Train-test split (STRATIFIED)
+# -----------------------------------------------------
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+# -----------------------------------------------------
+# 5. Baseline Model: Logistic Regression
+# -----------------------------------------------------
+lr = LogisticRegression(max_iter=1000)
+lr.fit(X_train, y_train)
+
+y_pred_lr = lr.predict(X_test)
+
+print("\n================ Logistic Regression Report ================")
+print(classification_report(y_test, y_pred_lr))
+
+# -----------------------------------------------------
+# 6. Random Forest Model
+# -----------------------------------------------------
+rf = RandomForestClassifier(
+    n_estimators=100,
+    random_state=42,
+    class_weight='balanced'
+)
+
+rf.fit(X_train, y_train)
+
+# -----------------------------------------------------
+# 7. Evaluation of Random Forest
+# -----------------------------------------------------
+y_pred_rf = rf.predict(X_test)
+
+print("\n================ Random Forest Report ======================")
+print(classification_report(y_test, y_pred_rf))
+
+# -----------------------------------------------------
+# 8. Feature Importance Plot
+# -----------------------------------------------------
+importances = rf.feature_importances_
+features = X.columns
+
+plt.figure(figsize=(10, 6))
+plt.barh(features, importances)
+plt.xlabel("Feature Importance")
+plt.title("Random Forest Feature Importance")
+plt.tight_layout()
+plt.show()
+
+# -----------------------------------------------------
+# 9. Save the trained model
+# -----------------------------------------------------
+joblib.dump(rf, "random_forest_fraud_model.pkl")
+print("\nModel saved as random_forest_fraud_model.pkl")
+
+input("\nPress ENTER to exit...")
